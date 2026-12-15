@@ -110,11 +110,6 @@ int domain::domain_retrieve_user_input() {
         cCompset.cParameter.iFlag_force_watershed_boundary = pConfigDoc[sKey.c_str()].GetInt();
     }
 
-    sKey = "iFlag_endorheic_basin";
-    if (pConfigDoc.HasMember(sKey.c_str())) {
-        cCompset.cParameter.iFlag_endorheic_basin = pConfigDoc[sKey.c_str()].GetInt();
-    }
-
     sKey = "iFlag_endorheic_lake";
     if (pConfigDoc.HasMember(sKey.c_str())) {
         cCompset.cParameter.iFlag_endorheic_lake = pConfigDoc[sKey.c_str()].GetInt();

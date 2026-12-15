@@ -10,14 +10,10 @@
 HexWatershed currently has partial support for endorheic basins via `parameter::iFlag_endorheic_basin` (`src/parameter.h`) and `compset::priority_flood_depression_filling_endorheic()` (`src/compset/compset_depression.cpp`), but it has several critical gaps that prevent general **endorheic lake** support:
 
 1. **No internal sink support in global or mixed exorheic/endorheic domains**
-   - In `iFlag_global == 1` or `iFlag_endorheic_basin == 0`, `compset_priority_flood_depression_filling()` seeds Priority-Flood only from `vCell_boundary` (ocean/domain edges) and/or `vCell_stream`.
+   - In `iFlag_global == 1` or regional runs with `iFlag_force_watershed_boundary == 0`, `compset_priority_flood_depression_filling()` seeds Priority-Flood only from `vCell_boundary` (ocean/domain edges) and/or `vCell_stream`.
    - Any interior depression—including real endorheic lakes (e.g., Caspian Sea, Great Salt Lake, Tibetan Plateau lakes)—is filled up to its spill point and drained to the ocean.
-2. **Incomplete `iFlag_endorheic_basin == 1` branches**
-   - In `compset_priority_flood_depression_filling()` (`src/compset/compset_depression.cpp:625-659`):
-     - `iFlag_global == 0 && iFlag_multiple_outlet == 0` does not check `iFlag_endorheic_basin` at all.
-     - `iFlag_global == 0 && iFlag_multiple_outlet == 1 && iFlag_endorheic_basin == 1`:
-       - `iFlag_flowline == 1 && iFlag_stream_burning_topology == 0` is empty.
-       - `iFlag_flowline == 0` (pure DEM) is empty.
+2. **Redundant `iFlag_endorheic_basin` flag with incomplete branches**
+   - `parameter::iFlag_endorheic_basin` duplicates what `iFlag_force_watershed_boundary` + `iFlag_endorheic_lake` / lake boundary already express, and its branches in `compset_priority_flood_depression_filling()` (`src/compset/compset_depression.cpp:625-659`) are incomplete (`iFlag_stream_burning_topology == 0` and `iFlag_flowline == 0` are empty). We will remove `iFlag_endorheic_basin` and unify around `iFlag_force_watershed_boundary` + `iFlag_endorheic_lake`.
 3. **Flow direction assumes interior cells always have a downslope**
    - In `compset_calculate_flow_direction()` (`src/compset/compset_direction.cpp:352-433`), for unstructured meshes (`eM_hexagon`, `eM_mpas`, `eM_dggrid`), any cell with `nNeighbor_land == nVertex` and `lCellID_lowest == -1` prints `"It should have one downslope!"` and attempts to force a downslope neighbor. An interior endorheic lake cell or terminal sink must be allowed to have `lCellID_downslope_dominant = -1`.
 4. **No explicit lake data model**
@@ -47,7 +43,10 @@ This mirrors the existing `vCell_combined` pattern in `compset_priority_flood_de
 2. **Combined Seed Queue (`vCell_combined`)**:
    - **Conceptual flowlines (`pyflowline`)**: Burned stream & riparian cells (`vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active)`), including any conceptual flowlines entering or passing through the lake.
    - **Lake boundary**: `vCell_lake_boundary`.
-   - **Domain/coastal boundary** (only in mixed/global domains where `iFlag_endorheic_basin == 0`): `vCell_boundary`. (In pure endorheic mode `iFlag_endorheic_basin == 1`, outer domain boundaries are ridges with `iFlag_watershed_boundary_burned = 1`, not seeds.)
+   - **Domain/mesh boundary (`vCell_boundary`) & Watershed Divide (`iFlag_force_watershed_boundary`)**:
+     - `vCell_boundary` is the outer mesh boundary (which may be a buffered mesh larger than the watershed).
+     - `iFlag_force_watershed_boundary == 1` indicates that a watershed divide (`iFlag_watershed_boundary_burned == 1`) is provided in `*_mesh_info.json` from `pyflowline`/`pyhexwatershed`.
+     - In both cases (`iFlag_force_watershed_boundary == 0` or `1`), `vCell_combined` combines `vCell_boundary` + `vCell_lake_boundary` + `vCell_stream`; when `iFlag_force_watershed_boundary == 1`, the burned `iFlag_watershed_boundary_burned == 1` ridge cells separate the interior lake/watershed catchment from the outer mesh buffer.
    - Deduplicate into `vCell_combined` (just as `seen_cell_ids` already does) and run Priority-Flood outward onto the surrounding land.
 
 3. **In-Lake Flow Direction Policy (No Flow Direction Within Lake)**:
@@ -70,18 +69,19 @@ flowchart TD
     A["Load Mesh & Parameters (iFlag_lake, iFlag_lake_boundary, pyflowline)"] --> B["Stream Burning (burn conceptual flowlines)"]
     B --> C["Pre-mark ALL Lake Cells (iFlag_lake == 1): iFlag_depression_filling_treated = 1"]
     C --> D["Collect Lake Boundary (vCell_lake_boundary) & Stream/Riparian (vCell_stream)"]
-    D --> E{"Pure Endorheic Basin? (iFlag_endorheic_basin == 1)"}
-    E -- "Yes" --> F["Mark Outer Boundary as Ridge; Seed = vCell_lake_boundary + vCell_stream"]
-    E -- "No (Mixed / Global)" --> G["Seed = vCell_boundary + vCell_lake_boundary + vCell_stream"]
-    F --> H["Priority-Flood Outward onto Land (Skips Lake Interior)"]
-    G --> H
-    H --> I{"Flow Direction per Cell"}
-    I -- "Non-stream Lake Cell" --> J["lCellID_downslope_dominant = -1 (No flow direction)"]
-    I -- "Burned Stream Cell" --> K["Follow lCellID_downstream_burned"]
-    I -- "Land Cell" --> L["Steepest Downslope Neighbor (Drains to Lake Boundary, Stream, or Coast)"]
-    J --> M["Flow Accumulation & Watershed Delineation"]
-    K --> M
-    L --> M
+    D --> E["Combine Seeds: vCell_combined = vCell_boundary + vCell_lake_boundary + vCell_stream"]
+    E --> F{"iFlag_force_watershed_boundary == 1?"}
+    F -- "Yes" --> G["Burned iFlag_watershed_boundary_burned == 1 cells enforce divide inside mesh"]
+    F -- "No" --> H["Priority-Flood partitions divide naturally from DEM"]
+    G --> I["Priority-Flood Outward onto Land (Skips Lake Interior)"]
+    H --> I
+    I --> J{"Flow Direction per Cell"}
+    J -- "Non-stream Lake Cell" --> K["lCellID_downslope_dominant = -1 (No flow direction)"]
+    J -- "Burned Stream Cell" --> L["Follow lCellID_downstream_burned"]
+    J -- "Land Cell" --> M["Steepest Downslope Neighbor (Drains to Lake Boundary, Stream, or Mesh Boundary)"]
+    K --> N["Flow Accumulation & Watershed Delineation"]
+    L --> N
+    M --> N
 ```
 
 ```mermaid
@@ -111,9 +111,9 @@ flowchart LR
 **Files**: `src/parameter.h`, `src/parameter.cpp`, `src/json/cell.h`, `src/json/cell.cpp`, `src/json/basin.h`, `src/json/basin.cpp`, `src/hexagon.h`, `src/hexagon.cpp`, `src/domain/domain_read.cpp`, `src/compset/compset_initialize.cpp`
 
 1. **`parameter`**:
-   - Keep `iFlag_endorheic_basin` for whole-domain endorheic mode.
-   - Add `iFlag_endorheic_lake` (int/bool, default `0`) to enable internal endorheic lake handling in mixed/global domains.
-   - Read `iFlag_endorheic_lake` in `domain::domain_retrieve_user_input()`.
+   - Remove `iFlag_endorheic_basin` (superseded by `iFlag_force_watershed_boundary` + `iFlag_endorheic_lake`).
+   - Add `iFlag_endorheic_lake` (int/bool, default `0`) to enable internal endorheic lake handling.
+   - Read `iFlag_endorheic_lake` in `domain::domain_retrieve_user_input()` and remove `iFlag_endorheic_basin` reading.
 2. **`jsonmodel::cell` & `hexagon`**:
    - Add `int iFlag_lake` (default `0`), `int iFlag_lake_boundary` (default `0`), `long lLakeID` (default `-1`), and `int iFlag_endorheic_sink` (default `0`).
    - Deserialize from `*_mesh_info.json` (backward-compatible: default to `0` / `-1` if absent) and copy into `hexagon` in `compset_initialize_model()`.
@@ -132,20 +132,14 @@ flowchart LR
      - Collects cells with `iFlag_lake_boundary == 1` (with a fallback: if `iFlag_lake_boundary` is not set, detects `iFlag_lake == 1` cells that have at least one non-lake land neighbor).
    - Pre-mark **all** lake cells (`iFlag_lake == 1`, both interior and boundary) with `iFlag_depression_filling_treated = 1` *before* Priority-Flood starts.
    - Because lake interior cells are marked `iFlag_depression_filling_treated = 1` and are **not** pushed into `pq`, Priority-Flood completely skips the lake interior without modifying lake elevations or flooding across the lake.
-2. **Stream Burning for Endorheic Basins/Lakes**:
-   - Ensure `compset_priority_flood_depression_filling()` supports:
-     - `iFlag_endorheic_basin == 1` in both single-outlet and multi-outlet modes.
-     - `iFlag_flowline == 1 && iFlag_stream_burning_topology == 0` (currently empty).
-     - `iFlag_flowline == 0` (pure DEM, currently empty).
+2. **Stream Burning for Endorheic Lakes**:
+   - Remove the incomplete `iFlag_endorheic_basin` branches in `compset_priority_flood_depression_filling()`.
    - Burn `pyflowline` conceptual flowlines (`compset_stream_burning_with_topology` / `without_topology`), including any conceptual flowlines inside/entering the lake.
-   - For endorheic outlets in `aBasin`: remove the requirement that `lCellID_outlet` must be in `vCell_boundary` when `aBasin[i].iFlag_endorheic == 1` or `iFlag_endorheic_basin == 1`.
+   - For endorheic outlets in `aBasin`: remove the requirement that `lCellID_outlet` must be in `vCell_boundary` when `aBasin[i].iFlag_endorheic == 1`.
 3. **Combined Priority-Flood Seeding (`vCell_combined`)**:
    - Obtain `vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active)` (from `pyflowline` conceptual flowlines) and `vCell_lake_boundary = compset_obtain_lake_boundary(vCell_active)`.
-   - **Mixed / Global domain (`iFlag_endorheic_lake == 1`, `iFlag_endorheic_basin == 0`)**:
-     - Combine `vCell_boundary` + `vCell_lake_boundary` + `vCell_stream` (deduplicated via `seen_cell_ids`) into `vCell_combined` and run `priority_flood_depression_filling(vCell_combined)`.
-     - Priority-Flood naturally partitions the domain: cells draining into the lake are reached from `vCell_lake_boundary` / `vCell_stream` and slope down to the lake, while cells outside the divide are reached from `vCell_boundary` and drain to the ocean.
-   - **Pure Endorheic domain (`iFlag_endorheic_basin == 1`)**:
-     - Do **not** seed outer domain boundary cells as sinks; mark outer boundary as `iFlag_watershed_boundary_burned = 1` (if `iFlag_force_watershed_boundary == 1`), combine `vCell_lake_boundary` + `vCell_stream` into `vCell_combined`, and run `priority_flood_depression_filling_endorheic(vCell_combined)`.
+   - Combine `vCell_boundary` + `vCell_lake_boundary` + `vCell_stream` (deduplicated via `seen_cell_ids`) into `vCell_combined` and run `priority_flood_depression_filling(vCell_combined)`.
+   - When `iFlag_force_watershed_boundary == 1`, the `iFlag_watershed_boundary_burned == 1` cells provided in `*_mesh_info.json` act as internal ridges separating the watershed/lake interior from the outer buffered mesh; when `0`, Priority-Flood partitions the divide naturally from the DEM.
    - **Elevation Profile Consistency**:
      - Ensure `dElevation_profile0` is updated consistently with `dElevation_mean` for all lake-adjacent cells when `iFlag_elevation_profile == 1`.
 
@@ -189,8 +183,8 @@ Once implemented step-by-step, verify with synthetic and real-world test cases:
 2. **Synthetic 2 — Mixed Exorheic + Endorheic Multi-Cell Lake with Stream Burning**:
    - Domain with one coastal river basin and one interior endorheic lake fed by a burned stream network.
    - Verify: both basins delineate separately, `dAccumulation` at the lake sink equals the endorheic catchment area, and no flow leaks across the divide.
-3. **Synthetic 3 — Pure Endorheic Basin (`iFlag_endorheic_basin = 1`)**:
-   - Verify both `iFlag_stream_burning_topology = 1` and `0`, as well as `iFlag_flowline = 0`.
+3. **Synthetic 3 — Endorheic Lake with Burned Watershed Divide (`iFlag_force_watershed_boundary = 1`, `iFlag_endorheic_lake = 1`)**:
+   - Buffered mesh larger than the burned watershed divide (`iFlag_watershed_boundary_burned = 1`): verify interior flow drains into the lake/stream seeds while buffer cells outside the divide drain to the outer mesh boundary.
 4. **Regression**:
    - Existing non-endorheic global and local test cases produce identical results when `iFlag_endorheic_lake = 0`.
 

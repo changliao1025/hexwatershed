@@ -232,11 +232,7 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < (*iIterator1).nVertex)  // or vertex
                 {
-                    if (iFlag_force_watershed_boundary == 1) {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 1;
-                    } else {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
-                    }
+                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -246,11 +242,7 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < 8)  //
                 {
-                    if (iFlag_force_watershed_boundary == 1) {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 1;
-                    } else {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
-                    }
+                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -260,11 +252,7 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < 8)  // because the diagonal is counted as neighbors
                 {
-                    if (iFlag_force_watershed_boundary == 1) {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 1;
-                    } else {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
-                    }
+                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -274,11 +262,7 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < (*iIterator1).nVertex)  // or vertex
                 {
-                    if (iFlag_force_watershed_boundary == 1) {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 1;
-                    } else {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
-                    }
+                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -288,11 +272,7 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < (*iIterator1).nVertex)  // or vertex
                 {
-                    if (iFlag_force_watershed_boundary == 1) {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 1;
-                    } else {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
-                    }
+                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -303,11 +283,7 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
                 if ((*iIterator1).nNeighbor_land <
                     3)  // be careful, since we haven't defined the tin neighbor clearly yet
                 {
-                    if (iFlag_force_watershed_boundary == 1) {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 1;
-                    } else {
-                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
-                    }
+                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -356,7 +332,6 @@ int compset::compset_priority_flood_depression_filling() {
     int iFlag_global = cParameter.iFlag_global;
     int iFlag_multiple_outlet = cParameter.iFlag_multiple_outlet;
     int iFlag_force_watershed_boundary = cParameter.iFlag_force_watershed_boundary;
-    int iFlag_endorheic_basin = cParameter.iFlag_endorheic_basin;
     int iFlag_endorheic_lake = cParameter.iFlag_endorheic_lake;
     int iFlag_flowline = cParameter.iFlag_flowline;
     int iFlag_stream_burning_topology = cParameter.iFlag_stream_burning_topology;
@@ -378,6 +353,13 @@ int compset::compset_priority_flood_depression_filling() {
 
     std::set<long> seen_cell_ids;
     std::vector<hexagon> vCell_combined;
+    auto append_unique_cells = [&](const std::vector<hexagon>& vSource) {
+        for (const auto& cell_item : vSource) {
+            if (seen_cell_ids.insert(cell_item.lCellID).second) {
+                vCell_combined.push_back(cell_item);
+            }
+        }
+    };
 
     // reset the watershed boundary flag
     if (iFlag_force_watershed_boundary != 1)  // reset it because the data read in has 1s
@@ -422,7 +404,7 @@ int compset::compset_priority_flood_depression_filling() {
                         break;
                     }
                 }
-                if (iFlag_found == 0 && (iFlag_endorheic_basin == 1 || aBasin[0].iFlag_endorheic == 1)) {
+                if (iFlag_found == 0 && (iFlag_endorheic_lake == 1 || aBasin[0].iFlag_endorheic == 1)) {
                     auto it_outlet = mCellIdToIndex.find(lCellID_outlet);
                     if (it_outlet != mCellIdToIndex.end()) {
                         lCellIndex_outlet = it_outlet->second;
@@ -470,72 +452,32 @@ int compset::compset_priority_flood_depression_filling() {
                         compset_stream_burning_with_topology(vCell_active[lCellIndex_outlet].lCellID);
                     }
 
-                    if (iFlag_force_watershed_boundary == 1) {
-                        // when forcing watershed boundary, boundary cells are ridges (watershed divide),
-                        // not sinks! Depression filling must start from the stream network only.
-                        for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned = 1;
+                    // Seed priority flood from outer mesh boundary + stream/riparian + lake boundary.
+                    // When iFlag_force_watershed_boundary == 1, iFlag_watershed_boundary_burned == 1
+                    // cells from *_mesh_info.json enforce the divide inside the mesh without
+                    // overwriting vCell_boundary.
+                    for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
+                        lCellIndex_active = (*iIterator).lCellIndex;
+                        vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
+                        if (vCell_active[lCellIndex_active].iFlag_stream_burning_treated != 1) {
+                            vCell_priority_flood.push_back(vCell_active[lCellIndex_active]);  // animation
                         }
-                        // step 2: find the stream and riparian zone land cell as the starting zone for flood
-                        vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active);
-                        for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                        }
-                        // step 3: start the flood algorithm starting ONLY from the stream (plus lake boundary if
-                        // enabled)
-                        if (iFlag_endorheic_lake == 1 && !vCell_lake_boundary.empty()) {
-                            seen_cell_ids.clear();
-                            vCell_combined.clear();
-                            for (const auto& cell_item : vCell_lake_boundary) {
-                                if (seen_cell_ids.insert(cell_item.lCellID).second) {
-                                    vCell_combined.push_back(cell_item);
-                                }
-                            }
-                            for (const auto& cell_item : vCell_stream) {
-                                if (seen_cell_ids.insert(cell_item.lCellID).second) {
-                                    vCell_combined.push_back(cell_item);
-                                }
-                            }
-                            priority_flood_depression_filling_endorheic(vCell_combined);
-                        } else {
-                            priority_flood_depression_filling_endorheic(vCell_stream);
-                        }
-                    } else {
-                        // a new algorithm will be used from this point
-                        // this algorithm should start from the river riparian zone + boundary for the priority flood
-                        // algorithm the watershed boundary is already in the cell info step 1: set boundary as
-                        // depression treated
-                        for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                            if (vCell_active[lCellIndex_active].iFlag_stream_burning_treated != 1) {
-                                vCell_priority_flood.push_back(vCell_active[lCellIndex_active]);  // animation
-                            }
-                        }
-                        // step 2: find the stream and riparian zone land cell as the new boundary zone
-                        vCell_stream =
-                            compset_obtain_stream_and_riparian_zone(vCell_active);  // does include riparian zone
-                        for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                        }
-                        // step 3: start the flood algorithm using combined stream and boundary, dont need to add
-                        // duplicated cells Add boundary cells first
-                        for (const auto& boundary_cell : vCell_boundary) {
-                            if (seen_cell_ids.insert(boundary_cell.lCellID).second) {
-                                vCell_combined.push_back(boundary_cell);
-                            }
-                        }
-                        // Add stream cells, avoiding duplicates
-                        for (const auto& stream_cell : vCell_stream) {
-                            if (seen_cell_ids.insert(stream_cell.lCellID).second) {
-                                vCell_combined.push_back(stream_cell);
-                            }
-                        }
-                        priority_flood_depression_filling(vCell_combined);
                     }
+                    // step 2: find the stream and riparian zone land cell as the new boundary zone
+                    vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active);  // does include riparian zone
+                    for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
+                        lCellIndex_active = (*iIterator).lCellIndex;
+                        vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
+                    }
+                    // step 3: start the flood algorithm using combined stream, boundary, and lake boundary
+                    seen_cell_ids.clear();
+                    vCell_combined.clear();
+                    append_unique_cells(vCell_boundary);
+                    append_unique_cells(vCell_stream);
+                    if (iFlag_endorheic_lake == 1) {
+                        append_unique_cells(vCell_lake_boundary);
+                    }
+                    priority_flood_depression_filling(vCell_combined);
                 }
 
                 else {
@@ -556,7 +498,15 @@ int compset::compset_priority_flood_depression_filling() {
                         lCellIndex_active = (*iIterator).lCellIndex;
                         vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
                     }
-                    priority_flood_depression_filling(vCell_boundary);
+                    if (iFlag_endorheic_lake == 1 && !vCell_lake_boundary.empty()) {
+                        seen_cell_ids.clear();
+                        vCell_combined.clear();
+                        append_unique_cells(vCell_boundary);
+                        append_unique_cells(vCell_lake_boundary);
+                        priority_flood_depression_filling(vCell_combined);
+                    } else {
+                        priority_flood_depression_filling(vCell_boundary);
+                    }
                     // check again
                     iFlag_finished = compset_check_digital_elevation_model_depression(vCell_active);
 
@@ -570,163 +520,79 @@ int compset::compset_priority_flood_depression_filling() {
         } else  // multiple outlets, whether they are provided or model-defined
         {
             std::cout << "This is a regional simulation with multiple outlets" << std::endl;
-            if (iFlag_endorheic_basin == 0)  // non endorheic basin
+            if (iFlag_flowline == 1)  // with stream burning
             {
-                if (iFlag_flowline == 1)  // with stream burning
+                if (iFlag_stream_burning_topology == 0) {
+                    for (int i = 0; i < nOutlet; i++) {
+                        lCellID_outlet = aBasin[i].lCellID_outlet;
+                        lCellIndex_outlet = mCellIdToIndex[lCellID_outlet];
+                        dElevation_mean_center = vCell_active[lCellIndex_outlet].dElevation_mean;
+                        // rasterization based stream burning
+                        // this will make sure the outlet is the lowest point in the beginning
+                        vCell_active[lCellIndex_outlet].dElevation_mean =
+                            dElevation_mean_center - 20 * dBreach_threshold;  //    deep reduction
+                        // set boundary as treated
+                        vCell_active[lCellIndex_outlet].iFlag_depression_filling_treated = 1;
+                        compset_stream_burning_without_topology(vCell_active[lCellIndex_outlet].lCellID);
+                    }
+                } else  // topology is used
                 {
-                    if (iFlag_stream_burning_topology == 0) {
-                        for (int i = 0; i < nOutlet; i++) {
-                            lCellID_outlet = aBasin[i].lCellID_outlet;
-                            lCellIndex_outlet = mCellIdToIndex[lCellID_outlet];
-                            dElevation_mean_center = vCell_active[lCellIndex_outlet].dElevation_mean;
-                            // rasterization based stream burning
-                            // this will make sure the outlet is the lowest point in the beginning
-                            vCell_active[lCellIndex_outlet].dElevation_mean =
-                                dElevation_mean_center - 20 * dBreach_threshold;  //    deep reduction
-                            // set boundary as treated
-                            vCell_active[lCellIndex_outlet].iFlag_depression_filling_treated = 1;
-                            compset_stream_burning_without_topology(vCell_active[lCellIndex_outlet].lCellID);
-                        }
-                    } else  // topology is used
-                    {
-                        for (int i = 0; i < nOutlet; i++) {
-                            // topology based stream burning
-                            lCellID_outlet = aBasin[i].lCellID_outlet;
-                            lCellIndex_outlet = mCellIdToIndex[lCellID_outlet];
-                            dElevation_mean_center = vCell_active[lCellIndex_outlet].dElevation_mean;
-                            // burn stream first, set flag as well
-                            vCell_active[lCellIndex_outlet].iFlag_depression_filling_treated = 1;
-                            compset_stream_burning_with_topology(vCell_active[lCellIndex_outlet].lCellID);
-                        }
+                    for (int i = 0; i < nOutlet; i++) {
+                        // topology based stream burning
+                        lCellID_outlet = aBasin[i].lCellID_outlet;
+                        lCellIndex_outlet = mCellIdToIndex[lCellID_outlet];
+                        dElevation_mean_center = vCell_active[lCellIndex_outlet].dElevation_mean;
+                        // burn stream first, set flag as well
+                        vCell_active[lCellIndex_outlet].iFlag_depression_filling_treated = 1;
+                        compset_stream_burning_with_topology(vCell_active[lCellIndex_outlet].lCellID);
                     }
-
-                    if (iFlag_force_watershed_boundary != 1) {
-                        // set all cell's watershed boundary flag as 0
-                        for (iIterator = vCell_active.begin(); iIterator != vCell_active.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned = 0;
-                        }
-                    }
-                    if (iFlag_force_watershed_boundary == 1 && iFlag_endorheic_lake != 1) {
-                        for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned = 1;
-                        }
-                        vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active);
-                        for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                        }
-                        priority_flood_depression_filling_endorheic(vCell_stream);
-                    } else {
-                        for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            if (vCell_active[lCellIndex_active].iFlag_stream_burning_treated != 1) {
-                                vCell_priority_flood.push_back(vCell_active[lCellIndex_active]);  // animation
-                            }
-                            vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                        }
-                        // add all the stream cells to the priority flood queue, again, avoid duplicated cells
-                        vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active);
-                        for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
-                            lCellIndex_active = (*iIterator).lCellIndex;
-                            vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                        }
-                        // step 3: start the flood algorithm using combined stream and boundary, dont need to add
-                        // duplicated cells Add boundary cells first
-                        for (const auto& boundary_cell : vCell_boundary) {
-                            if (seen_cell_ids.insert(boundary_cell.lCellID).second) {
-                                vCell_combined.push_back(boundary_cell);
-                            }
-                        }
-                        // Add stream cells, avoiding duplicates
-                        for (const auto& stream_cell : vCell_stream) {
-                            if (seen_cell_ids.insert(stream_cell.lCellID).second) {
-                                vCell_combined.push_back(stream_cell);
-                            }
-                        }
-                        // Add lake boundary cells if endorheic lake mode is enabled
-                        if (iFlag_endorheic_lake == 1) {
-                            for (const auto& lake_cell : vCell_lake_boundary) {
-                                if (seen_cell_ids.insert(lake_cell.lCellID).second) {
-                                    vCell_combined.push_back(lake_cell);
-                                }
-                            }
-                        }
-                        // depression filling  using the new method which support holes in meshes
-                        priority_flood_depression_filling(vCell_combined);
-                    }
-                } else  // pure dem based
-                {
-                    // the new algorithm that supports holes in meshes
-                    for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                        lCellIndex_active = (*iIterator).lCellIndex;
-                        vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                    }
-                    priority_flood_depression_filling(vCell_boundary);
                 }
-            } else  // endorheic basin
+
+                if (iFlag_force_watershed_boundary != 1) {
+                    // set all cell's watershed boundary flag as 0
+                    for (iIterator = vCell_active.begin(); iIterator != vCell_active.end(); iIterator++) {
+                        lCellIndex_active = (*iIterator).lCellIndex;
+                        vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned = 0;
+                    }
+                }
+                for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
+                    lCellIndex_active = (*iIterator).lCellIndex;
+                    if (vCell_active[lCellIndex_active].iFlag_stream_burning_treated != 1) {
+                        vCell_priority_flood.push_back(vCell_active[lCellIndex_active]);  // animation
+                    }
+                    vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
+                }
+                // add all the stream cells to the priority flood queue, again, avoid duplicated cells
+                vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active);
+                for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
+                    lCellIndex_active = (*iIterator).lCellIndex;
+                    vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
+                }
+                // step 3: start the flood algorithm using combined stream, boundary, and lake boundary
+                seen_cell_ids.clear();
+                vCell_combined.clear();
+                append_unique_cells(vCell_boundary);
+                append_unique_cells(vCell_stream);
+                if (iFlag_endorheic_lake == 1) {
+                    append_unique_cells(vCell_lake_boundary);
+                }
+                // depression filling using the new method which supports holes in meshes
+                priority_flood_depression_filling(vCell_combined);
+            } else  // pure dem based
             {
-                if (iFlag_flowline == 1)  // with stream burning
-                {
-                    if (iFlag_stream_burning_topology == 0) {
-                        for (int i = 0; i < nOutlet; i++) {
-                            lCellID_outlet = aBasin[i].lCellID_outlet;
-                            lCellIndex_outlet = mCellIdToIndex[lCellID_outlet];
-                            dElevation_mean_center = vCell_active[lCellIndex_outlet].dElevation_mean;
-                            vCell_active[lCellIndex_outlet].dElevation_mean =
-                                dElevation_mean_center - 20 * dBreach_threshold;
-                            vCell_active[lCellIndex_outlet].iFlag_depression_filling_treated = 1;
-                            compset_stream_burning_without_topology(vCell_active[lCellIndex_outlet].lCellID);
-                        }
-                    } else  // topology is used
-                    {
-                        for (int i = 0; i < nOutlet; i++) {
-                            // topology based stream burning
-                            lCellID_outlet = aBasin[i].lCellID_outlet;
-                            lCellIndex_outlet = mCellIdToIndex[lCellID_outlet];
-                            dElevation_mean_center = vCell_active[lCellIndex_outlet].dElevation_mean;
-                            // burn stream first, set flag as well
-                            vCell_active[lCellIndex_outlet].iFlag_depression_filling_treated = 1;
-                            compset_stream_burning_with_topology(vCell_active[lCellIndex_outlet].lCellID);
-                        }
-                    }
-                    // depression filling, in this case, we actually need to force the basin boundary
-                    for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                        lCellIndex_active = (*iIterator).lCellIndex;
-                        vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned = 1;
-                    }
-                    // step 2: find the stream as the new boundary zone
-                    vCell_stream = compset_obtain_stream_and_riparian_zone(vCell_active);
-                    for (iIterator = vCell_stream.begin(); iIterator != vCell_stream.end(); iIterator++) {
-                        lCellIndex_active = (*iIterator).lCellIndex;
-                        vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
-                    }
-                    // step 3: start the flood algorithm from lake boundary + stream
+                // the new algorithm that supports holes in meshes
+                for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
+                    lCellIndex_active = (*iIterator).lCellIndex;
+                    vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
+                }
+                if (iFlag_endorheic_lake == 1 && !vCell_lake_boundary.empty()) {
                     seen_cell_ids.clear();
                     vCell_combined.clear();
-                    if (iFlag_endorheic_lake == 1) {
-                        for (const auto& lake_cell : vCell_lake_boundary) {
-                            if (seen_cell_ids.insert(lake_cell.lCellID).second) {
-                                vCell_combined.push_back(lake_cell);
-                            }
-                        }
-                    }
-                    for (const auto& stream_cell : vCell_stream) {
-                        if (seen_cell_ids.insert(stream_cell.lCellID).second) {
-                            vCell_combined.push_back(stream_cell);
-                        }
-                    }
-                    priority_flood_depression_filling_endorheic(vCell_combined);
-                } else  // pure dem based endorheic
-                {
-                    for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
-                        lCellIndex_active = (*iIterator).lCellIndex;
-                        vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned = 1;
-                    }
-                    if (iFlag_endorheic_lake == 1 && !vCell_lake_boundary.empty()) {
-                        priority_flood_depression_filling_endorheic(vCell_lake_boundary);
-                    }
+                    append_unique_cells(vCell_boundary);
+                    append_unique_cells(vCell_lake_boundary);
+                    priority_flood_depression_filling(vCell_combined);
+                } else {
+                    priority_flood_depression_filling(vCell_boundary);
                 }
             }
         }
@@ -801,7 +667,15 @@ int compset::compset_priority_flood_depression_filling() {
             }
             // vCell_boundary may be the actual watershed boundary because pyflowline uses the boundary to generate the
             // mesh
-            priority_flood_depression_filling(vCell_boundary);
+            if (iFlag_endorheic_lake == 1 && !vCell_lake_boundary.empty()) {
+                seen_cell_ids.clear();
+                vCell_combined.clear();
+                append_unique_cells(vCell_boundary);
+                append_unique_cells(vCell_lake_boundary);
+                priority_flood_depression_filling(vCell_combined);
+            } else {
+                priority_flood_depression_filling(vCell_boundary);
+            }
         }
     }
 

@@ -200,6 +200,10 @@ int compset::compset_calculate_flow_direction() {
                     for (iIterator_neighbor = vNeighbor_land.begin(); iIterator_neighbor != vNeighbor_land.end();
                          iIterator_neighbor++) {
                         lCellIndex_neighbor = mCellIdToIndex[*iIterator_neighbor];
+                        if (iFlag_watershed_boundary_burned == 0 &&
+                            vCell_active[lCellIndex_neighbor].iFlag_watershed_boundary_burned == 1) {
+                            continue;
+                        }
                         if (vCell_active[lCellIndex_neighbor].iFlag_stream_burned == 1) {
                             // it has a neighboring stream
                             dElevation_diff = dElevation_mean - vCell_active[lCellIndex_neighbor].dElevation_mean;
@@ -403,6 +407,10 @@ int compset::compset_calculate_flow_direction() {
                                 for (iIterator_neighbor = vNeighbor_land.begin();
                                      iIterator_neighbor != vNeighbor_land.end(); iIterator_neighbor++) {
                                     lCellIndex_neighbor = mCellIdToIndex[*iIterator_neighbor];
+                                    if (iFlag_force_watershed_boundary == 1 && iFlag_watershed_boundary_burned == 0 &&
+                                        vCell_active[lCellIndex_neighbor].iFlag_watershed_boundary_burned == 1) {
+                                        continue;
+                                    }
                                     dElevation_diff =
                                         dElevation_mean - vCell_active[lCellIndex_neighbor].dElevation_mean;
                                     // get distance
@@ -459,12 +467,7 @@ int compset::compset_calculate_flow_direction() {
                             }
                         } else {  // this is a edge node
                             if (lCellID_lowest != -1) {
-                                if (iFlag_force_watershed_boundary == 1) {
-                                    // in this case, we dont push them out of the domain
-                                    (vCell_active[lCellIndex_self]).lCellID_downslope_dominant = lCellID_lowest;
-                                } else {
-                                    (vCell_active[lCellIndex_self]).lCellID_downslope_dominant = -1;
-                                }
+                                (vCell_active[lCellIndex_self]).lCellID_downslope_dominant = -1;
                                 (vCell_active[lCellIndex_self]).dSlope_max_downslope = dSlope_downslope;
                                 (vCell_active[lCellIndex_self]).dDistance_to_downslope = dDistance_downslope;
                                 if (iFlag_elevation_profile == 1) {
@@ -609,12 +612,7 @@ int compset::compset_calculate_flow_direction() {
                     }
                 } else {  // this is a edge node
                     if (lCellID_lowest != -1) {
-                        if (iFlag_force_watershed_boundary == 1) {
-                            // in this case, we dont push them out of the domain
-                            (vCell_active[lCellIndex_self]).lCellID_downslope_dominant = lCellID_lowest;
-                        } else {
-                            (vCell_active[lCellIndex_self]).lCellID_downslope_dominant = -1;
-                        }
+                        (vCell_active[lCellIndex_self]).lCellID_downslope_dominant = -1;
                         (vCell_active[lCellIndex_self]).dSlope_max_downslope = dSlope_downslope;
                         (vCell_active[lCellIndex_self]).dDistance_to_downslope = dDistance_downslope;
                         if (iFlag_elevation_profile == 1) {
