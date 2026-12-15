@@ -7,11 +7,17 @@ cell::cell() {
     lStream_segment_burned = -1;
     iStream_order_burned = -1;
     iFlag_watershed_boundary_burned = 0;
+    iFlag_lake = 0;
+    iFlag_lake_boundary = 0;
+    iFlag_endorheic_sink = 0;
+    lLakeID = -1;
     dAccumulation = 0.0;
     lCellID = -1;
     lCellID_downslope = -1;
     lCellID_downstream_burned = -1;
+    lStream_segment = -1;
     lSubbasin = -1;
+    lHillslope = -1;
     dElevation_mean = -9999.0;
     dElevation_profile0 = -9999.0;
     dElevation_raw = -9999.0;
@@ -100,6 +106,22 @@ bool cell::Deserialize(const rapidjson::Value& obj) {
     sKey = "iFlag_watershed_boundary_burned";
     if (obj.HasMember(sKey.c_str())) {
         this->iFlag_watershed_boundary_burned = obj[sKey.c_str()].GetInt();
+    }
+    sKey = "iFlag_lake";
+    if (obj.HasMember(sKey.c_str())) {
+        this->iFlag_lake = obj[sKey.c_str()].GetInt();
+    }
+    sKey = "iFlag_lake_boundary";
+    if (obj.HasMember(sKey.c_str())) {
+        this->iFlag_lake_boundary = obj[sKey.c_str()].GetInt();
+    }
+    sKey = "iFlag_endorheic_sink";
+    if (obj.HasMember(sKey.c_str())) {
+        this->iFlag_endorheic_sink = obj[sKey.c_str()].GetInt();
+    }
+    sKey = "lLakeID";
+    if (obj.HasMember(sKey.c_str())) {
+        this->lLakeID = obj[sKey.c_str()].GetInt64();
     }
     sKey = "nEdge";
     if (obj.HasMember(sKey.c_str())) {

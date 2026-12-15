@@ -115,6 +115,11 @@ int domain::domain_retrieve_user_input() {
         cCompset.cParameter.iFlag_endorheic_basin = pConfigDoc[sKey.c_str()].GetInt();
     }
 
+    sKey = "iFlag_endorheic_lake";
+    if (pConfigDoc.HasMember(sKey.c_str())) {
+        cCompset.cParameter.iFlag_endorheic_lake = pConfigDoc[sKey.c_str()].GetInt();
+    }
+
     sKey = "iFlag_flowline";
     if (pConfigDoc.HasMember(sKey.c_str())) {
         cCompset.cParameter.iFlag_flowline = pConfigDoc[sKey.c_str()].GetInt();

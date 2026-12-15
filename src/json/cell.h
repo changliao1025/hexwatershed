@@ -54,6 +54,10 @@ class cell : public JSONBase {
     int nVertex; /*!<number of vertex*/
     int iStream_order_burned;
     int iFlag_watershed_boundary_burned;
+    int iFlag_lake;
+    int iFlag_lake_boundary;
+    int iFlag_endorheic_sink;
+    long lLakeID;
     long lStream_segment_burned;
 
     long lStream_segment;

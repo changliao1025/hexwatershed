@@ -59,6 +59,19 @@ int compset::compset_calculate_flow_direction() {
         if (iFlag_stream_burning_topology == 0) {
             // rely on elevation
             for (lCellIndex_self = 0; lCellIndex_self < vCell_active.size(); lCellIndex_self++) {
+                if ((vCell_active[lCellIndex_self].iFlag_lake == 1 &&
+                     vCell_active[lCellIndex_self].iFlag_stream_burned == 0) ||
+                    vCell_active[lCellIndex_self].iFlag_endorheic_sink == 1) {
+                    vCell_active[lCellIndex_self].lCellID_downslope_dominant = -1;
+                    if (vCell_active[lCellIndex_self].iFlag_lake_boundary == 1 ||
+                        vCell_active[lCellIndex_self].iFlag_endorheic_sink == 1) {
+                        vCell_active[lCellIndex_self].iFlag_outlet = 1;
+                    }
+                    vCell_active[lCellIndex_self].dSlope_max_downslope = 0.0f;
+                    vCell_active[lCellIndex_self].dDistance_to_downslope =
+                        vCell_active[lCellIndex_self].dLength_edge_mean;
+                    continue;
+                }
                 vNeighbor = (vCell_active[lCellIndex_self]).vNeighbor;
                 vNeighbor_land = (vCell_active[lCellIndex_self]).vNeighbor_land;
                 vNeighbor_distance = (vCell_active[lCellIndex_self]).vNeighbor_distance;
@@ -121,6 +134,19 @@ int compset::compset_calculate_flow_direction() {
             // #pragma omp parallel for private(lCellIndex_self, vNeighbor_land, lCellID_lowest, dElevation_mean,
             // dSlope_initial, dSlope_new, iIterator_neighbor)
             for (lCellIndex_self = 0; lCellIndex_self < vCell_active.size(); lCellIndex_self++) {
+                if ((vCell_active[lCellIndex_self].iFlag_lake == 1 &&
+                     vCell_active[lCellIndex_self].iFlag_stream_burned == 0) ||
+                    vCell_active[lCellIndex_self].iFlag_endorheic_sink == 1) {
+                    vCell_active[lCellIndex_self].lCellID_downslope_dominant = -1;
+                    if (vCell_active[lCellIndex_self].iFlag_lake_boundary == 1 ||
+                        vCell_active[lCellIndex_self].iFlag_endorheic_sink == 1) {
+                        vCell_active[lCellIndex_self].iFlag_outlet = 1;
+                    }
+                    vCell_active[lCellIndex_self].dSlope_max_downslope = 0.0f;
+                    vCell_active[lCellIndex_self].dDistance_to_downslope =
+                        vCell_active[lCellIndex_self].dLength_edge_mean;
+                    continue;
+                }
                 vNeighbor = (vCell_active[lCellIndex_self]).vNeighbor;
                 vNeighbor_distance = (vCell_active[lCellIndex_self]).vNeighbor_distance;
                 iFlag_stream_burned = vCell_active[lCellIndex_self].iFlag_stream_burned;
@@ -502,6 +528,18 @@ int compset::compset_calculate_flow_direction() {
         // #pragma omp parallel for private(lCellIndex_self, vNeighbor_land, lCellID_lowest, dElevation_mean,
         // dSlope_initial, dSlope_new, iIterator_neighbor)
         for (lCellIndex_self = 0; lCellIndex_self < vCell_active.size(); lCellIndex_self++) {
+            if ((vCell_active[lCellIndex_self].iFlag_lake == 1 &&
+                 vCell_active[lCellIndex_self].iFlag_stream_burned == 0) ||
+                vCell_active[lCellIndex_self].iFlag_endorheic_sink == 1) {
+                vCell_active[lCellIndex_self].lCellID_downslope_dominant = -1;
+                if (vCell_active[lCellIndex_self].iFlag_lake_boundary == 1 ||
+                    vCell_active[lCellIndex_self].iFlag_endorheic_sink == 1) {
+                    vCell_active[lCellIndex_self].iFlag_outlet = 1;
+                }
+                vCell_active[lCellIndex_self].dSlope_max_downslope = 0.0f;
+                vCell_active[lCellIndex_self].dDistance_to_downslope = vCell_active[lCellIndex_self].dLength_edge_mean;
+                continue;
+            }
             vNeighbor = (vCell_active[lCellIndex_self]).vNeighbor;
             vNeighbor_distance = (vCell_active[lCellIndex_self]).vNeighbor_distance;
             vNeighbor_land = (vCell_active[lCellIndex_self]).vNeighbor_land;

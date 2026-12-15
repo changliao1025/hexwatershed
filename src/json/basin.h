@@ -15,6 +15,7 @@ class basin : public JSONBase {
 
     int iFlag_dam;
     int iFlag_flowline;
+    int iFlag_endorheic;
     int iFlag_accumulation_threshold_provided;
     int iFlag_accumulation_threshold_ratio;
 

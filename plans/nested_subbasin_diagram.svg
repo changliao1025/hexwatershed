@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-land" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5563"/>
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="560" fill="#f8fafc" rx="10"/>
+
+  <!-- Title -->
+  <text x="460" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">
+    Nested Subbasins in an Endorheic Lake Basin (HexWatershed)
+  </text>
+  <text x="460" y="54" text-anchor="middle" font-size="12.5" fill="#475569">
+    Per-network &amp; per-segment nested subbasins (e.g., Buha River 1a + 1b → 1c) draining into a central lake
+  </text>
+
+  <!-- Outer Basin Polygon (Whole Qinghaihu Divide) -->
+  <path d="M 110,130 Q 260,72 470,92 Q 620,108 610,275 Q 600,455 430,480 Q 210,502 105,370 Q 55,250 110,130 Z"
+        fill="#fefce8" stroke="#b45309" stroke-width="4" stroke-dasharray="10,5"/>
+
+  <!-- Major Inflow Divides -->
+  <!-- Divide between Subbasin 1 (NW) and Subbasin 2 (NE) -->
+  <path d="M 380,86 Q 365,165 352,225" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6,4"/>
+  <!-- Divide between Subbasin 2 (NE) and Subbasin 3 (SE) -->
+  <path d="M 605,275 Q 505,280 422,292" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6,4"/>
+  <!-- Divide between Subbasin 3 (SE) and Subbasin 4 (SW) -->
+  <path d="M 340,486 Q 332,400 326,342" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6,4"/>
+  <!-- Divide between Subbasin 4 (SW) and Subbasin 1 (NW) -->
+  <path d="M 86,295 Q 185,288 266,282" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6,4"/>
+
+  <!-- Nested Segment-Level Subbasin Divides inside Subbasin 1 (Buha River: 1a, 1b -> 1c) -->
+  <!-- Divide separating headwater 1a (west) and headwater 1b (north), starting on outer divide -->
+  <path d="M 179,108 Q 198,160 215,212" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,3"/>
+  <!-- Divide separating headwaters (1a, 1b) from downstream mainstem 1c, closed to outer divide on both ends -->
+  <path d="M 82,238 Q 148,225 215,212 Q 258,152 293,90" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,3"/>
+
+  <!-- Subbasin Labels -->
+  <text x="122" y="160" font-size="12" font-weight="700" fill="#9a3412">1a</text>
+  <text x="235" y="135" font-size="12" font-weight="700" fill="#9a3412">1b</text>
+  <text x="236" y="255" font-size="12" font-weight="700" fill="#9a3412">1c</text>
+  <text x="115" y="212" font-size="11" font-weight="600" fill="#78350f">Buha River (Nested)</text>
+
+  <text x="455" y="148" font-size="13" font-weight="700" fill="#92400e">Subbasin 2</text>
+  <text x="455" y="164" font-size="11" fill="#78350f">(NE Inflow)</text>
+
+  <text x="445" y="405" font-size="13" font-weight="700" fill="#92400e">Subbasin 3</text>
+  <text x="445" y="421" font-size="11" fill="#78350f">(SE Inflow)</text>
+
+  <text x="155" y="388" font-size="13" font-weight="700" fill="#92400e">Subbasin 4</text>
+  <text x="155" y="404" font-size="11" fill="#78350f">(SW Inflow)</text>
+
+  <!-- Central Endorheic Lake -->
+  <path d="M 266,282 Q 285,222 352,225 Q 422,228 422,292 Q 418,348 326,342 Q 262,336 266,282 Z"
+        fill="#bae6fd" stroke="#0284c7" stroke-width="4"/>
+
+  <!-- Lake interior text -->
+  <text x="344" y="276" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c4a6e">Endorheic Lake</text>
+  <text x="344" y="293" text-anchor="middle" font-size="10.5" fill="#0369a1">iFlag_lake = 1</text>
+  <text x="344" y="308" text-anchor="middle" font-size="10.5" fill="#0369a1">Downslope = -1</text>
+
+  <!-- Burned River Networks -->
+  <!-- River 1a -> confluence -> 1c -> lake -->
+  <path d="M 122,182 Q 168,198 215,212" fill="none" stroke="#1d4ed8" stroke-width="2.3"/>
+  <!-- River 1b -> confluence -> 1c -> lake -->
+  <path d="M 218,122 Q 220,168 215,212" fill="none" stroke="#1d4ed8" stroke-width="2.3"/>
+  <!-- Mainstem 1c -> shoreline outlet -->
+  <path d="M 215,212 Q 248,236 278,255" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-flow)"/>
+  <!-- Confluence marker -->
+  <circle cx="215" cy="212" r="4.5" fill="#1e40af" stroke="#ffffff" stroke-width="1.2"/>
+  <!-- Outlet marker -->
+  <circle cx="282" cy="257" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- River 2 -->
+  <path d="M 525,168 Q 470,215 415,252" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arrow-flow)"/>
+  <circle cx="412" cy="254" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- River 3 -->
+  <path d="M 510,435 Q 455,380 400,332" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arrow-flow)"/>
+  <circle cx="397" cy="330" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- River 4 -->
+  <path d="M 155,425 Q 225,380 282,328" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arrow-flow)"/>
+  <circle cx="285" cy="326" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- Land hillslope arrows draining inward -->
+  <path d="M 285,165 L 258,202" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow-land)"/>
+  <path d="M 560,235 L 495,245" fill="none" stroke="#4b5563" stroke-width="1.6" marker-end="url(#arrow-land)"/>
+  <path d="M 245,455 L 258,395" fill="none" stroke="#4b5563" stroke-width="1.6" marker-end="url(#arrow-land)"/>
+
+  <!-- Highlighted Shoreline Overlap Conflict -->
+  <circle cx="352" cy="225" r="11" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <path d="M 362,217 L 645,175" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3" marker-start="url(#arrow-warn)"/>
+
+  <!-- Right-side Legend & Notes Panel -->
+  <rect x="645" y="74" width="250" height="446" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="662" y="98" font-size="14" font-weight="700" fill="#0f172a">Legend &amp; Safeguards</text>
+
+  <!-- Legend items -->
+  <line x1="662" y1="120" x2="698" y2="120" stroke="#b45309" stroke-width="4" stroke-dasharray="7,4"/>
+  <text x="708" y="124" font-size="11.5" fill="#1e293b">Outer Basin Divide (Ridge)</text>
+
+  <line x1="662" y1="144" x2="698" y2="144" stroke="#d97706" stroke-width="3" stroke-dasharray="5,3"/>
+  <text x="708" y="148" font-size="11.5" fill="#1e293b">Inflow Subbasin Divide</text>
+
+  <line x1="662" y1="168" x2="698" y2="168" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,3"/>
+  <text x="708" y="172" font-size="11.5" fill="#1e293b">Segment Subbasin (1a, 1b, 1c)</text>
+
+  <!-- Conflict Callout -->
+  <rect x="658" y="186" width="224" height="102" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="668" y="205" font-size="11.5" font-weight="700" fill="#991b1b">Shoreline Overlap Conflict</text>
+  <text x="668" y="221" font-size="10.5" fill="#7f1d1d">Subbasin polygon overlaps lake</text>
+  <text x="668" y="235" font-size="10.5" fill="#7f1d1d">shoreline → marks shoreline as</text>
+  <text x="668" y="249" font-size="10.5" fill="#7f1d1d">iFlag_watershed_boundary_burned=1.</text>
+  <text x="668" y="267" font-size="10.5" font-weight="600" fill="#b91c1c">Fix: Clear ridge flag where</text>
+  <text x="668" y="280" font-size="10.5" font-weight="600" fill="#b91c1c">iFlag_lake == 1.</text>
+
+  <line x1="662" y1="312" x2="698" y2="312" stroke="#0284c7" stroke-width="4"/>
+  <text x="708" y="316" font-size="11.5" fill="#1e293b">Lake Boundary (Seed in pq)</text>
+
+  <rect x="662" y="328" width="36" height="16" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="708" y="340" font-size="11.5" fill="#1e293b">Lake Interior (Skipped)</text>
+
+  <line x1="662" y1="364" x2="698" y2="364" stroke="#1d4ed8" stroke-width="2.8"/>
+  <text x="708" y="368" font-size="11.5" fill="#1e293b">Burned River (Crosses 1a/1b→1c)</text>
+
+  <circle cx="680" cy="388" r="4.5" fill="#1e40af" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="708" y="392" font-size="11.5" fill="#1e293b">Confluence (Stream Crosses Divide)</text>
+
+  <circle cx="680" cy="412" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="708" y="416" font-size="11.5" fill="#1e293b">Inflow Outlet on Shoreline</text>
+
+  <line x1="662" y1="436" x2="698" y2="436" stroke="#4b5563" stroke-width="1.6"/>
+  <text x="708" y="440" font-size="11.5" fill="#1e293b">Hillslope Flow Direction</text>
+
+  <!-- Bottom note -->
+  <text x="662" y="468" font-size="10.5" fill="#475569">Burned streams follow</text>
+  <text x="662" y="482" font-size="10.5" fill="#475569">lCellID_downstream_burned across</text>
+  <text x="662" y="496" font-size="10.5" fill="#475569">1a/1b→1c divides; hillslopes stay</text>
+  <text x="662" y="510" font-size="10.5" fill="#475569">confined inside each subbasin.</text>
+</svg>

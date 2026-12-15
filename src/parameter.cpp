@@ -26,6 +26,7 @@ parameter::parameter() {
     iFlag_stream_grid_option = 3;
     iFlag_force_watershed_boundary = 0;
     iFlag_endorheic_basin = 0;
+    iFlag_endorheic_lake = 0;
     iFlag_accumulation_threshold_ratio = 1;
     iFlag_export_individual_watershed = 0;  // whether to export individual watershed or not
     dAccumulation_threshold_ratio = 0.01;

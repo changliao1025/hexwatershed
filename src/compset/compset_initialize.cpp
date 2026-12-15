@@ -69,6 +69,10 @@ int compset::compset_initialize_model() {
         pHexagon.iStream_order_burned = pCell.iStream_order_burned;
         pHexagon.lCellID_downstream_burned = pCell.lCellID_downstream_burned;
         pHexagon.iFlag_watershed_boundary_burned = pCell.iFlag_watershed_boundary_burned;
+        pHexagon.iFlag_lake = pCell.iFlag_lake;
+        pHexagon.iFlag_lake_boundary = pCell.iFlag_lake_boundary;
+        pHexagon.iFlag_endorheic_sink = pCell.iFlag_endorheic_sink;
+        pHexagon.lLakeID = pCell.lLakeID;
 
         if (pHexagon.lStream_segment_burned > 0)  // check it starts with 1
         {

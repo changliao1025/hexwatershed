@@ -62,6 +62,7 @@ class parameter {
     int iFlag_merge_reach;
     int iFlag_force_watershed_boundary;
     int iFlag_endorheic_basin;
+    int iFlag_endorheic_lake;
     int iFlag_accumulation_threshold_ratio;
     int iFlag_export_individual_watershed;
     long nOutlet;

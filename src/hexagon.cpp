@@ -24,6 +24,10 @@ hexagon::hexagon() {
     iFlag_stream = -1;
     iFlag_stream_burned = 0;
     iFlag_watershed_boundary_burned = 0;
+    iFlag_lake = 0;
+    iFlag_lake_boundary = 0;
+    iFlag_endorheic_sink = 0;
+    lLakeID = -1;
 
     iFlag_stream_burning_treated = 0;
     iFlag_depression_filling_treated = 0;

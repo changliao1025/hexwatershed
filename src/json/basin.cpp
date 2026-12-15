@@ -7,6 +7,7 @@ basin::basin() {
     dLongitude_outlet_degree = -9999;
     dLatitude_outlet_degree = -9999;
     iFlag_flowline = 0;
+    iFlag_endorheic = 0;
     iFlag_accumulation_threshold_provided = 0;
     iFlag_accumulation_threshold_ratio = 1;
     dAccumulation_max = 0.0;
@@ -63,6 +64,11 @@ bool basin::Deserialize(const rapidjson::Value& obj) {
     sKey = "lCellID_outlet";
     if (obj.HasMember(sKey.c_str())) {
         this->lCellID_outlet = obj[sKey.c_str()].GetInt64();
+    }
+
+    sKey = "iFlag_endorheic";
+    if (obj.HasMember(sKey.c_str())) {
+        this->iFlag_endorheic = obj[sKey.c_str()].GetInt();
     }
 
     return true;

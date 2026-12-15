@@ -56,6 +56,10 @@ class hexagon {
     int iFlag_confluence_burned;
     int iFlag_headwater_burned;
     int iFlag_watershed_boundary_burned;  // this might be the watershed boundary?
+    int iFlag_lake;
+    int iFlag_lake_boundary;
+    int iFlag_endorheic_sink;
+    long lLakeID;
 
     int iFlag_left_hillslope;
     int iFlag_right_hillslope;
