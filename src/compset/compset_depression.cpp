@@ -232,7 +232,9 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < (*iIterator1).nVertex)  // or vertex
                 {
-                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    if (iFlag_force_watershed_boundary != 1) {
+                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    }
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -242,7 +244,9 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < 8)  //
                 {
-                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    if (iFlag_force_watershed_boundary != 1) {
+                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    }
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -252,7 +256,9 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < 8)  // because the diagonal is counted as neighbors
                 {
-                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    if (iFlag_force_watershed_boundary != 1) {
+                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    }
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -262,7 +268,9 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < (*iIterator1).nVertex)  // or vertex
                 {
-                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    if (iFlag_force_watershed_boundary != 1) {
+                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    }
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -272,7 +280,9 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
             for (iIterator1 = vCell_in.begin(); iIterator1 != vCell_in.end(); iIterator1++) {
                 if ((*iIterator1).nNeighbor_land < (*iIterator1).nVertex)  // or vertex
                 {
-                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    if (iFlag_force_watershed_boundary != 1) {
+                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    }
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -283,7 +293,9 @@ std::vector<hexagon> compset::compset_obtain_boundary(std::vector<hexagon>& vCel
                 if ((*iIterator1).nNeighbor_land <
                     3)  // be careful, since we haven't defined the tin neighbor clearly yet
                 {
-                    (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    if (iFlag_force_watershed_boundary != 1) {
+                        (*iIterator1).iFlag_watershed_boundary_burned = 0;
+                    }
                     vCell_out.push_back(*iIterator1);
                 }
             }
@@ -452,12 +464,16 @@ int compset::compset_priority_flood_depression_filling() {
                         compset_stream_burning_with_topology(vCell_active[lCellIndex_outlet].lCellID);
                     }
 
-                    // Seed priority flood from outer mesh boundary + stream/riparian + lake boundary.
-                    // When iFlag_force_watershed_boundary == 1, iFlag_watershed_boundary_burned == 1
-                    // cells from *_mesh_info.json enforce the divide inside the mesh without
-                    // overwriting vCell_boundary.
+                    // Seed priority flood from open outer mesh boundary + stream/riparian + lake boundary.
+                    // When iFlag_force_watershed_boundary == 1, outer-edge cells with
+                    // iFlag_watershed_boundary_burned == 1 act as enforced watershed divides rather than
+                    // open drains, so they are left untreated to be filled outward from the stream network.
                     for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
                         lCellIndex_active = (*iIterator).lCellIndex;
+                        if (iFlag_force_watershed_boundary == 1 &&
+                            vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned == 1) {
+                            continue;
+                        }
                         vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
                         if (vCell_active[lCellIndex_active].iFlag_stream_burning_treated != 1) {
                             vCell_priority_flood.push_back(vCell_active[lCellIndex_active]);  // animation
@@ -469,10 +485,18 @@ int compset::compset_priority_flood_depression_filling() {
                         lCellIndex_active = (*iIterator).lCellIndex;
                         vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
                     }
-                    // step 3: start the flood algorithm using combined stream, boundary, and lake boundary
+                    // step 3: start the flood algorithm using combined stream, open boundary, and lake boundary
                     seen_cell_ids.clear();
                     vCell_combined.clear();
-                    append_unique_cells(vCell_boundary);
+                    for (const auto& cell_item : vCell_boundary) {
+                        if (iFlag_force_watershed_boundary == 1 &&
+                            vCell_active[cell_item.lCellIndex].iFlag_watershed_boundary_burned == 1) {
+                            continue;
+                        }
+                        if (seen_cell_ids.insert(cell_item.lCellID).second) {
+                            vCell_combined.push_back(vCell_active[cell_item.lCellIndex]);
+                        }
+                    }
                     append_unique_cells(vCell_stream);
                     if (iFlag_endorheic_lake == 1) {
                         append_unique_cells(vCell_lake_boundary);
@@ -557,6 +581,10 @@ int compset::compset_priority_flood_depression_filling() {
                 }
                 for (iIterator = vCell_boundary.begin(); iIterator != vCell_boundary.end(); iIterator++) {
                     lCellIndex_active = (*iIterator).lCellIndex;
+                    if (iFlag_force_watershed_boundary == 1 &&
+                        vCell_active[lCellIndex_active].iFlag_watershed_boundary_burned == 1) {
+                        continue;
+                    }
                     if (vCell_active[lCellIndex_active].iFlag_stream_burning_treated != 1) {
                         vCell_priority_flood.push_back(vCell_active[lCellIndex_active]);  // animation
                     }
@@ -568,10 +596,18 @@ int compset::compset_priority_flood_depression_filling() {
                     lCellIndex_active = (*iIterator).lCellIndex;
                     vCell_active[lCellIndex_active].iFlag_depression_filling_treated = 1;
                 }
-                // step 3: start the flood algorithm using combined stream, boundary, and lake boundary
+                // step 3: start the flood algorithm using combined stream, open boundary, and lake boundary
                 seen_cell_ids.clear();
                 vCell_combined.clear();
-                append_unique_cells(vCell_boundary);
+                for (const auto& cell_item : vCell_boundary) {
+                    if (iFlag_force_watershed_boundary == 1 &&
+                        vCell_active[cell_item.lCellIndex].iFlag_watershed_boundary_burned == 1) {
+                        continue;
+                    }
+                    if (seen_cell_ids.insert(cell_item.lCellID).second) {
+                        vCell_combined.push_back(vCell_active[cell_item.lCellIndex]);
+                    }
+                }
                 append_unique_cells(vCell_stream);
                 if (iFlag_endorheic_lake == 1) {
                     append_unique_cells(vCell_lake_boundary);
